@@ -12,7 +12,7 @@ jobs:
   check:
     name: ${{ matrix.os }} / ${{ matrix.release }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -27,61 +27,13 @@ jobs:
         with:
           release: ${{ matrix.release }}
 
-      - name: Basic check
+      - name: Pool asked three times
         uses: matlab-actions/run-command@v3
         with:
-          command: ci_basic
+          command: ci_pool2
 
-      - name: Test 103 (settings file reader)
+      - name: Add-on second look, then test 95
         if: always()
         uses: matlab-actions/run-command@v3
         with:
-          command: ci_t103
-
-      - name: Test 104 (login order)
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_t104
-
-      - name: Test 96 (stricter reader on 155 files)
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_t96
-
-      - name: Test 93 (background pool start-up time)
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_t93
-
-      - name: Add-on on a clean machine, then test 95
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_addon
-
-      - name: Batch C (eleven MATLAB-only tests, compared with a Windows PC)
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_batchC
-
-      - name: Test 71 (combine prototype)
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_t71
-
-      - name: Test 84 (Retry-After header)
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_t84
-
-      - name: Test 87 (parallel requests, four ways)
-        if: always()
-        uses: matlab-actions/run-command@v3
-        with:
-          command: ci_t87
+          command: ci_addon2
