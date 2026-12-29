@@ -9,15 +9,15 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: ${{ matrix.os }} / ${{ matrix.release }}
+  build:
+    name: build / ${{ matrix.os }} / ${{ matrix.release }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        release: [R2024a, R2024b, R2025b, latest]
+        release: [R2024a, latest]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -27,13 +27,88 @@ jobs:
         with:
           release: ${{ matrix.release }}
 
-      - name: Pool asked three times
+      - name: Compile a tiny C function
         uses: matlab-actions/run-command@v3
         with:
-          command: ci_pool2
+          command: ci_t113_build
 
-      - name: Add-on second look, then test 95
+      - name: Keep the compiled file
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mex-${{ matrix.os }}-${{ matrix.release }}
+          path: t113_out/*.mex*
+          if-no-files-found: warn
+
+  pack:
+    name: pack one toolbox file
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the files compiled on R2024a
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mex-*-R2024a
+          path: t113_pkg_R2024a
+          merge-multiple: true
+
+      - name: Fetch the files compiled on the newest release
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mex-*-latest
+          path: t113_pkg_latest
+          merge-multiple: true
+
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: latest
+
+      - name: Make the toolbox files
         uses: matlab-actions/run-command@v3
         with:
-          command: ci_addon2
+          command: ci_t113_pack
+
+      - name: Keep the toolbox files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolboxes
+          path: t113_tbx/*.mltbx
+          if-no-files-found: warn
+
+  install:
+    name: install / ${{ matrix.os }} / ${{ matrix.release }}
+    needs: pack
+    if: always()
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        release: [R2024a, latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the toolbox files
+        uses: actions/download-artifact@v4
+        with:
+          name: toolboxes
+          path: t113_dl
+
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: ${{ matrix.release }}
+
+      - name: Install each toolbox file and call the function
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t113_install
