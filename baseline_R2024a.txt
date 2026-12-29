@@ -1,0 +1,449 @@
+AUDIT BATCH C on MATLAB 24.1.0.3303086 (R2024a) Update 9 | started 27-Dec-2026 15:57:22
+ 
+################################################################
+##### BATCH C: Test 19, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1: store and display =====
+missing: stored as class string, size [1 1], ismissing true
+empty text: stored as class string, size [1 1], ismissing false, length 0
+how the properties display with missing:
+CustomProperties with properties:
+
+    RunName: <missing>
+      RunId: []
+
+how the properties display with empty text:
+CustomProperties with properties:
+
+    RunName: ""
+      RunId: []
+
+ 
+===== PART 2: comparisons =====
+missing == "dmo_a"      -> false
+missing == missing      -> false
+missing ~= "dmo_a"      -> true
+isequal(missing, missing)  -> false
+isequaln(missing, missing) -> true
+ismissing(missing)      -> true
+empty == "dmo_a"        -> false
+empty == empty          -> true
+empty == ""             -> true
+ismissing(empty)        -> false
+ 
+===== PART 3: does the run name survive common steps? =====
+pick rows 1 to 2                   missing kept: true
+pick rows 1 to 2                   empty kept:   true
+average per 2 seconds              missing kept: true
+average per 2 seconds              empty kept:   true
+add a column                       missing kept: true
+add a column                       empty kept:   true
+save to a file and load            missing kept: true
+save to a file and load            empty kept:   true
+line up no-run table with dmo_a:   result has RunName property: true, value shown as:     <missing>
+stack dmo_a on top of no-run:      result RunName shown as: dmo_a
+stack no-run on top of dmo_a:      result RunName shown as: <missing>
+ 
+===== PART 4: pick the no-run table out of a list =====
+run names with missing:    "dmo_a"    <missing>    "dmo_b"
+run names with empty text: "dmo_a"    ""    "dmo_b"
+find dmo_a (missing list):       [true false false]
+find no-run with ismissing:      [false true false]
+find no-run with == missing:     [false false false]
+find dmo_a (empty list):         [true false false]
+find no-run with == "":          [false true false]
+unique names (missing list): "dmo_a"    "dmo_b"    <missing>
+ 
+===== PART 5: used in a message =====
+"Run: " + missing  -> ismissing true, shown as: <missing>
+"Run: " + empty    -> shown as: Run:
+fprintf with missing prints: [fprintf with missing FAILED -> <missing> string element not supported.
+fprintf with empty prints:   []
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 20, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1: store and display =====
+HasRun stored as class logical, size [1 1], value false
+no-run table's properties:
+CustomProperties with properties:
+
+    RunName: ""
+      RunId: ""
+     HasRun: 0
+
+dmo_a table's properties:
+CustomProperties with properties:
+
+    RunName: "dmo_a"
+      RunId: "id-a"
+     HasRun: 1
+
+ 
+===== PART 2: does HasRun survive common steps? =====
+pick rows 1 to 2:          kept as false: true
+average per 2 seconds:     kept as false: true
+add a column:              kept as false: true
+save to a file and load:   kept as false: true
+ 
+===== PART 3: pick the no-run tables out of a list =====
+HasRun across the list:        [true false true] (class logical)
+tables with no run (~has):     [false true false]
+how many have a run (nnz):     2
+picked out 1 table, its first value is 1
+ 
+===== PART 4: used in an if, a message and fprintf =====
+if on the no-run table: took the no-run branch
+if on the dmo_a table:  took the has-run branch
+joined into a message:  Has run: false
+fprintf with %d prints:   [0]
+fprintf with %s prints:   [false]
+ 
+===== PART 5: stacking and lining up =====
+stack dmo_a on top of no-run:  HasRun true, RunName "dmo_a"
+stack no-run on top of dmo_a:  HasRun false, RunName ""
+line up no-run with dmo_a:     HasRun false, RunName ""
+ 
+===== PART 6: cost on 15,000 tables (300 channels x 50 runs, 100 rows each) =====
+without HasRun (3 properties): build   8.05 s, memory    55.5 MB
+with HasRun    (4 properties): build   9.24 s, memory    58.0 MB
+extra for HasRun:               +1.19 s,    +2.5 MB, 0.079 ms and 169 bytes per table
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 23, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1: clean pages, no repeat =====
+readings received: 4, repeated timestamps found: 0
+--- Option A: stop with an error ---
+returned a table: 4 rows, each time once: true
+--- Option B: keep the later value, say nothing ---
+returned a table: 4 rows, each time once: true
+             <strong>Time</strong>              <strong>Value</strong>
+    <strong>_______________________</strong>    <strong>_____</strong>
+
+    <strong>2026-09-01 00:00:00.000</strong>      1  
+    <strong>2026-09-01 00:00:01.000</strong>      2  
+    <strong>2026-09-01 00:00:02.000</strong>      3  
+    <strong>2026-09-01 00:00:03.000</strong>      4  
+
+--- Option C: keep both rows and warn ---
+returned a table: 4 rows, each time once: true, warning shown: false
+              <strong>Ts</strong>               <strong>Value</strong>
+    <strong>_______________________</strong>    <strong>_____</strong>
+
+    <strong>2026-09-01 00:00:00.000</strong>      1  
+    <strong>2026-09-01 00:00:01.000</strong>      2  
+    <strong>2026-09-01 00:00:02.000</strong>      3  
+    <strong>2026-09-01 00:00:03.000</strong>      4  
+
+ 
+===== PART 2: the same timestamp on two pages (00:00:01 = 2, then 22) =====
+readings received: 5, repeated timestamps found: 1
+--- Option A: stop with an error ---
+error identifier: sift:getData:repeatedTimestamp
+error message:    Sift returned the same timestamp more than once for channel 'demo_midpage' in run 'demo_midrun'. First repeat: 2026-09-01 00:00:01.000 (values 2 and 22). No data was returned. Read the run again, and contact Sift support if this keeps happening.
+--- Option B: keep the later value, say nothing ---
+returned a table: 4 rows, each time once: true
+             <strong>Time</strong>              <strong>Value</strong>
+    <strong>_______________________</strong>    <strong>_____</strong>
+
+    <strong>2026-09-01 00:00:00.000</strong>      1  
+    <strong>2026-09-01 00:00:01.000</strong>     22  
+    <strong>2026-09-01 00:00:02.000</strong>     33  
+    <strong>2026-09-01 00:00:03.000</strong>      4  
+
+--- Option C: keep both rows and warn ---
+[Warning: Sift returned the same timestamp more than once for channel 'demo_midpage' in run 'demo_midrun' (1 repeated). Both rows
+were kept.] 
+[> In matlab_sdk_batchC (line 307)] 
+returned a table: 5 rows, each time once: false, warning shown: true
+warning identifier: sift:getData:repeatedTimestamp
+              <strong>Ts</strong>               <strong>Value</strong>
+    <strong>_______________________</strong>    <strong>_____</strong>
+
+    <strong>2026-09-01 00:00:00.000</strong>      1  
+    <strong>2026-09-01 00:00:01.000</strong>      2  
+    <strong>2026-09-01 00:00:01.000</strong>     22  
+    <strong>2026-09-01 00:00:02.000</strong>     33  
+    <strong>2026-09-01 00:00:03.000</strong>      4  
+
+ 
+===== PART 3: what happens next if the repeat is kept (option C) =====
+average per second at 00:00:01, option B table: 22
+average per second at 00:00:01, option C table: 12  (2 and 22 blended)
+evenly spaced (isregular): option B true, option C false
+line up option C table with another channel: 4 rows (4 distinct times)
+ 
+===== PART 4: cost of checking 1,000,000 readings =====
+quick check (already in order, each time once): true, 0.002 s
+full check (sort, then count repeats): 0 repeats, 0.031 s
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 27, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+entries after adding the same name twice: 1, value kept: 2
+ 
+################################################################
+##### BATCH C: Test 28, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1: text key from channel ID and run ID =====
+entries: 3 (expected 3)
+look up ch-1 in run-b: first value 101 (expected 101)
+look up ch-1 with no run: first value 201 (expected 201)
+isKey for a run that is not there: false
+all keys for ch-1: ch-1|run-a   ch-1|run-b   ch-1|
+looking up a missing key -> ERROR: Key not found.
+ 
+===== PART 2: text key from names, when a name contains the bar =====
+channel 'motor|temp' in run 'run1' gives key: motor|temp|run1
+channel 'motor' in run 'temp|run1' gives key: motor|temp|run1
+the two different pairs give the same key: true
+ 
+===== PART 3: a record with two fields as the key =====
+entries: 3 (expected 3)
+look up ch-1 in run-b: first value 101 (expected 101)
+isKey with the fields in the other order: true
+ 
+===== PART 4: a pair of texts as one key =====
+entries: 2 (expected 2)
+look up ch-1 in run-b: first value 101 (expected 101)
+ 
+===== PART 5: a lookup inside a lookup (channel, then run) =====
+look up ch-1, then run-b: first value 101 (expected 101)
+runs held for ch-1: [run-a] [run-b] []
+steps an engineer writes to reach one table: a = outer("ch-1"); b = a{1}("run-b"); tt = b{1};
+ 
+===== PART 6: 'no run' as part of the key =====
+empty text as a key: stored 1 entry, isKey true
+missing as a key: stored 1 entry, isKey true
+ 
+===== PART 7: the order keys come back in =====
+added in this order: zebra, apple, mango, banana
+keys came back as:   zebra, apple, mango, banana
+ 
+===== PART 8: speed at 15,000 timetables (300 channels x 50 runs) =====
+list:   build 0.01 s, 1,000 look-ups by channel and run 0.066 s
+lookup: build 0.09 s, 1,000 look-ups by channel and run 0.005 s
+memory reported: list 17.3 MB, lookup 18.4 MB
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 32, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+built 5 timetables; rows in each: [3 3 3 3 0]
+ 
+===== PART 1  the keys each rule sorts on =====
+            <strong>Label</strong>                 <strong>FirstTime</strong>          <strong>HasRun</strong>     <strong>RunId</strong>     <strong>RunName</strong>
+    <strong>_____________________</strong>    <strong>____________________</strong>    <strong>______</strong>    <strong>_______</strong>    <strong>_______</strong>
+
+    "A zeta  r-bbb 02:00"    01-Mar-2026 02:00:00    true      "r-bbb"    "zeta" 
+    "B alpha r-aaa 00:00"    01-Mar-2026 00:00:00    true      "r-aaa"    "alpha"
+    "C alpha r-ccc 00:00"    01-Mar-2026 00:00:00    true      "r-ccc"    "alpha"
+    "D no run      00:00"    01-Mar-2026 00:00:00    false     ""         ""     
+    "E beta  r-ddd empty"                     NaT    true      "r-ddd"    "beta" 
+
+===== PART 2  200 shuffled arrival orders per rule =====
+as received                                  different results: 96
+        A B C D E
+        A B C E D
+        A B D E C
+        ... and 93 more
+first reading time only                      different results: 6
+        B C D A E
+        B D C A E
+        C B D A E
+        ... and 3 more
+run name only                                different results: 2
+        D B C E A
+        D C B E A
+run ID only                                  different results: 1
+        D B A C E
+first time, then no-run last, then run ID    different results: 1
+        B C D A E
+run name, then run ID                        different results: 1
+        D B C E A
+ 
+===== PART 3  time to order 15,000 timetables =====
+built 15000 timetables in 0.46 s
+read the keys: 2.107 s; sort: 0.006 s; first three in order: r-100370443, r-100498523, r-100679244
+sort by run ID only: 0.003 s
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 42, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1  what one timetable stores =====
+CustomProperties with properties:
+
+      ChannelId: "ch000002"
+    ChannelName: "demo_multi"
+        AssetId: "as000002"
+      AssetName: "sample_one_demo_asset_2"
+          RunId: "rn000002"
+        RunName: "demo_multi_run_2"
+         HasRun: 1
+
+===== PART 2  are the asset properties kept =====
+pick rows              AssetName sample_one_demo_asset_2 | AssetId as000002 | kept: true
+average with retime    AssetName sample_one_demo_asset_2 | AssetId as000002 | kept: true
+add a column           AssetName sample_one_demo_asset_2 | AssetId as000002 | kept: true
+save and load          AssetName sample_one_demo_asset_2 | AssetId as000002 | kept: true
+ 
+===== PART 3  pick one of two same-named channels by asset =====
+channel names: demo_multi, demo_multi
+asset names:   sample_one_demo_asset, sample_one_demo_asset_2
+matches for sample_one_demo_asset_2: 1 | values: [101 102 103]
+ 
+===== PART 4  combine the two =====
+side by side (synchronize): columns Value_first, Value_second | AssetName kept: sample_one_demo_asset
+stacked: rows 6 | AssetName kept: sample_one_demo_asset | times strictly increasing: false
+ 
+===== PART 5  cost on 15,000 timetables =====
+without the asset properties   build 0.46 s | memory 40.5 MB
+with the asset properties      build 0.63 s | memory 51.0 MB
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 44, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1  which calls would stop =====
+Run given: true  | StartTime given: true  | EndTime given: true  -> fetches
+Run given: true  | StartTime given: true  | EndTime given: false -> fetches
+Run given: true  | StartTime given: false | EndTime given: true  -> fetches
+Run given: true  | StartTime given: false | EndTime given: false -> fetches
+Run given: false | StartTime given: true  | EndTime given: true  -> fetches
+Run given: false | StartTime given: true  | EndTime given: false -> fetches
+Run given: false | StartTime given: false | EndTime given: true  -> STOPS with the error
+Run given: false | StartTime given: false | EndTime given: false -> STOPS with the error
+combinations that stop: 2 of 8
+ 
+===== PART 2  raise the error and catch it =====
+class: MException
+identifier: sift:invalidRequest
+starts with sift: -> true
+message: getData needs a Run or a StartTime. With neither, it would fetch every reading the channel has, from every run.
+ 
+===== PART 3  what the engineer sees if they don't catch it =====
+Error using matlab_sdk_batchC (line 710)
+getData needs a Run or a StartTime. With neither, it would fetch every reading the channel has, from every run.
+ 
+===== PART 4  catch this error by ID, let others through =====
+this error: caught by its ID
+a different error passed through untouched: sift:auth
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 45, step 3, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1  a signed enum's numbers, three ways =====
+    as uint32:                 2147483648, 4294967295, 0, 1, 2147483647
+    int32(u):                  2147483647, 2147483647, 0, 1, 2147483647
+    typecast(u, 'int32'):      -2147483648, -1, 0, 1, 2147483647
+    int32(u) is right:             false
+    typecast(u, 'int32') is right: true
+    type after typecast: int32
+ 
+===== PART 2  the number-to-name list, converted the same way =====
+    readings: -1, 1, 0, -2147483648, -1
+    names with the list converted too: MINUS_1, ONE, ZERO, MIN, MINUS_1 | found 5 of 5
+    with the list left as uint32: MATLAB stopped -> Input A of class int32 and input B of class uint32 must be the same class, unless one is double.
+ 
+===== PART 3  an unsigned enum is left alone =====
+    stays uint32: uint32 | values 0, 1, 2, 3
+ 
+===== PART 4  1,000,000 values: speed and round trip =====
+    typecast took 0.0001 s | negatives 500132 | back to uint32 gives the same numbers: true
+ 
+===== PART 5  in a timetable =====
+    column type: int32 | after picking rows: int32 | values -2147483648, -1, 0, 1, 2147483647
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 46, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1  unsigned enum, every value has a name =====
+    numbers:                           0, 1, 2, 1
+    built-in categorical:              IDLE, ARMED, FIRING, ARMED
+    helper:                            IDLE, ARMED, FIRING, ARMED
+ 
+===== PART 2  unsigned enum, one value (7) has no name =====
+    numbers:                           0, 7, 1
+    built-in categorical:              IDLE, <undefined>, ARMED
+    helper:                            IDLE, UNKNOWN (7), ARMED
+    built-in: how many show as undefined: 1
+ 
+===== PART 3  signed enum, with a value (-5) that has no name =====
+    numbers:                           -1, -5, 0, 1
+    built-in categorical:              MINUS_1, <undefined>, ZERO, ONE
+    helper:                            MINUS_1, UNKNOWN (-5), ZERO, ONE
+ 
+===== PART 4  signed readings against a name list left unconverted =====
+    built-in: MATLAB stopped -> Input A of class int32 and input B of class uint32 must be the same class, unless one is double.
+    helper:                            UNKNOWN (-1), UNKNOWN (-5), ZERO, ONE
+ 
+===== PART 5  in a timetable, and the numbers kept =====
+    column type before: int32 | after the helper: categorical
+    after the helper:                  MINUS_1, UNKNOWN (-5), ZERO, ONE
+    the original numbers are still in the first timetable: true
+ 
+===== PART 6  1,000,000 values: speed =====
+    built-in 0.016 s | helper done in bulk 0.225 s | same names: true
+ 
+Done.
+ 
+################################################################
+##### BATCH C: Test 12, script as logged
+################################################################
+MATLAB 24.1.0.3303086 (R2024a) Update 9
+ 
+===== PART 1: about 1,000,000 rows across 3 runs =====
+rows in total: 1000002
+A  one table, Run column stored as category    build   0.24 s   memory    17.0 MB
+A2 one table, Run column stored as text        build   0.07 s   memory    70.0 MB
+B  three tables, run kept in properties        build   0.01 s   memory    16.0 MB
+--- everyday use ---
+get one run's data:          A 0.049 s (333334 rows)   B 0.000 s (333334 rows)
+average one run per second:  A 0.026 s after the split (334 rows)   B 0.032 s (334 rows)
+average A without splitting: 0.054 s, 334 rows, first value 2000500.5 (this mixes the three runs)
+line two runs up (B):        0.068 s, 333334 rows, 2 columns
+times strictly increasing:   A 0   B 1
+evenly spaced (isregular):   A 0   B 1
+ 
+===== PART 2: 300 channels across 50 runs, 100 rows each =====
+B  15,000 tables, no properties                            build   4.30 s   memory    40.4 MB
+B  15,000 tables, with run and channel properties          build   8.09 s   memory    55.5 MB
+A  300 tables of 5,000 rows, Run column, sorted            build   0.40 s   memory    27.7 MB
+per table: B with properties 0.54 ms   A 1.35 ms
+ 
+Done.
+ 
+AUDIT BATCH C finished 27-Dec-2026 15:58:03

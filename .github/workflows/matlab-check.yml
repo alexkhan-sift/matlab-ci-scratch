@@ -12,12 +12,12 @@ jobs:
   check:
     name: ${{ matrix.os }} / ${{ matrix.release }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        release: [R2024a, latest]
+        release: [R2024a, R2024b, R2025b, latest]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -61,3 +61,27 @@ jobs:
         uses: matlab-actions/run-command@v3
         with:
           command: ci_addon
+
+      - name: Batch C (eleven MATLAB-only tests, compared with a Windows PC)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_batchC
+
+      - name: Test 71 (combine prototype)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t71
+
+      - name: Test 84 (Retry-After header)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t84
+
+      - name: Test 87 (parallel requests, four ways)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t87
