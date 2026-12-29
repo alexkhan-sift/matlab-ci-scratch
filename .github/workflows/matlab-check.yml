@@ -12,7 +12,7 @@ jobs:
   check:
     name: ${{ matrix.os }} / ${{ matrix.release }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -43,3 +43,21 @@ jobs:
         uses: matlab-actions/run-command@v3
         with:
           command: ci_t104
+
+      - name: Test 96 (stricter reader on 155 files)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t96
+
+      - name: Test 93 (background pool start-up time)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t93
+
+      - name: Add-on on a clean machine, then test 95
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_addon
