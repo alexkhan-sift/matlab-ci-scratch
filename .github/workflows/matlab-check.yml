@@ -1,0 +1,45 @@
+name: matlab-check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }} / ${{ matrix.release }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        release: [R2024a, latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: ${{ matrix.release }}
+
+      - name: Basic check
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_basic
+
+      - name: Test 103 (settings file reader)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t103
+
+      - name: Test 104 (login order)
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: ci_t104
